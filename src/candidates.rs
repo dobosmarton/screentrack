@@ -324,7 +324,11 @@ mod tests {
     }
 
     fn only_cost(track: Track, detection: Detection) -> Option<f64> {
-        let found = candidates(&Config::aoe2(), &units(), &[track], &[detection], 1.2);
+        only_cost_with(&Config::aoe2(), track, detection)
+    }
+
+    fn only_cost_with(config: &Config, track: Track, detection: Detection) -> Option<f64> {
+        let found = candidates(config, &units(), &[track], &[detection], 1.2);
         assert!(found.len() <= 1);
         found.first().map(|item| item.cost)
     }
@@ -493,6 +497,24 @@ mod tests {
             only_cost(labelled(old, VILLAGER), of_kind(beside, SHEEP)),
             None
         );
+    }
+
+    #[test]
+    fn a_static_side_needs_the_static_overlap_even_when_relabelling_is_looser() {
+        // The preset's relabel gate asks for more overlap than the static gate, so the
+        // static gate only decides a label change when relabelling is configured looser.
+        let config = Config {
+            relabel_overlap: 0.0,
+            static_overlap: 0.5,
+            ..Config::aoe2()
+        };
+        let old = [0.0, 0.0, 10.0, 10.0];
+        // Overlapping by 1/3, under the static gate's half.
+        let shifted = [5.0, 0.0, 15.0, 10.0];
+        let cost = |from, to| only_cost_with(&config, labelled(old, from), of_kind(shifted, to));
+        assert_eq!(cost(HOUSE, VILLAGER), None);
+        assert_eq!(cost(VILLAGER, HOUSE), None);
+        assert!(cost(VILLAGER, SHEEP).is_some());
     }
 
     #[test]
