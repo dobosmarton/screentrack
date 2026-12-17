@@ -251,8 +251,10 @@ impl PyTracker {
     }
 }
 
+/// The extension module, imported in Python as `screentrack._native`.
 #[pymodule]
-fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native")]
+fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add("__debug_build__", cfg!(debug_assertions))?;
     module.add_function(wrap_pyfunction!(rgb_mean_std, module)?)?;
