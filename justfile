@@ -13,13 +13,13 @@ default:
 # Install the pinned tools, the Python environment and the git hooks.
 setup:
     cargo binstall --no-confirm --locked \
-        bacon@3.26.0 \
-        cargo-deny@0.20.2 \
-        cargo-hack@0.6.45 \
-        cargo-llvm-cov@0.9.1 \
-        cargo-machete@0.9.2 \
+        bacon@3.27.0 \
+        cargo-deny@0.22.3 \
+        cargo-hack@0.6.48 \
+        cargo-llvm-cov@0.9.4 \
+        cargo-machete@0.10.1 \
         cargo-mutants@27.1.0 \
-        cargo-nextest@0.9.150 \
+        cargo-nextest@0.9.154 \
         samply@0.13.1
     uv sync --locked
     uv run --no-sync pre-commit install --hook-type pre-commit --hook-type pre-push
